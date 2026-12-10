@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비밀 입찰 - 친구와 몰래 거는 중간 광고 없는 눈치 게임</title>
+    <meta name="description" content="중간 광고 없이 즐기는 비밀 입찰 눈치 게임. 모두 몰래 칩을 걸고 한꺼번에 펼쳐요. 같은 값끼리는 지워지고 남은 값 중 가장 큰 사람이 카드를 가져가요. 2~6명이 같이 하거나 컴퓨터와 해요.">
+    <meta name="theme-color" content="#0D1915">
+    <link rel="canonical" href="https://jikeho.com/secretbid/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jikeho.com/secretbid/">
+    <meta property="og:title" content="비밀 입찰 - 친구와 몰래 거는 중간 광고 없는 눈치 게임">
+    <meta property="og:description" content="모두 몰래 칩을 걸고 한꺼번에 펼쳐요. 같은 값끼리는 지워지고, 남은 값 중 가장 큰 사람이 카드를 가져가요.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>(function(){var t="dark";try{t=localStorage.getItem("theme")||"dark";}catch(e){}document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");})();</script>
+    <link rel="stylesheet" href="tokens.css?v=1">
+    <style>
+        html, body { margin: 0; }
+        #root { min-height: 100dvh; }
+    </style>
+    <script>(function(){var m=document.querySelector('meta[name="theme-color"]');function sync(){m.setAttribute("content",getComputedStyle(document.documentElement).getPropertyValue("--paper-warm").trim()||"#0D1915");}sync();window.addEventListener("jikeho-theme",sync);})();</script>
+</head>
+<body>
+    <div style="display:none;">
+        <h1>비밀 입찰 - 친구와 몰래 거는 중간 광고 없는 무료 온라인 눈치 게임</h1>
+        <p>중간 광고 없이 즐기는 비밀 입찰 게임이에요. 친구 2~6명이 방에 모여 하거나, 성격이 다른 컴퓨터 상대 2~5명과 혼자 할 수 있어요.</p>
+        <h2>주요 기능</h2>
+        <ul>
+            <li><strong>멀티플레이:</strong> 방을 만들고 방 코드를 알려 주면 친구가 들어와요. 방 안에서 채팅도 돼요.</li>
+            <li><strong>싱글플레이:</strong> 조금씩 거는 상대, 카드 값만큼 거는 상대, 남의 칩을 읽는 상대와 겨뤄요.</li>
+            <li><strong>중간 광고 없음:</strong> 하는 도중에 광고가 끼어들지 않아요.</li>
+        </ul>
+        <h2>비밀 입찰 하는 법</h2>
+        <p>모두 칩 30개로 시작해 여덟 판을 해요. 판마다 점수 카드가 한 장 나오고 다음 카드도 미리 보여요. 모두 0부터 가진 칩까지 몰래 걸고, 한꺼번에 펼쳐요. 같은 값을 건 사람끼리는 서로 지워지고, 남은 값 중 가장 크게 건 사람이 카드를 가져가요. 모두 지워지면 카드는 다음 판으로 넘어가 쌓여요. 벌점 카드는 가장 적게 건 사람이 가져가요. 건 칩은 이겨도 져도 사라져요. 여덟 판이 끝나면 점수가 가장 높은 사람이 이기고, 같으면 칩이 많이 남은 사람이 이겨요.</p>
+        <p>건 값은 펼치기 전까지 다른 사람에게 보이지 않아요. 먼저 봉인한 값만 저장하고, 펼칠 때 모두가 봉인과 맞는지 확인해요.</p>
+    </div>
+    <div id="root"></div>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="ads.js?v=3"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="firebase.js?v=1"></script>
+    <script src="core/coin-rules.js?v=1"></script>
+    <script src="coins.js?v=1"></script>
+    <script src="hub.js?v=3" data-default-y="0.15"></script>
+    <script src="core/secretbid.js?v=1"></script>
+    <script src="core/room-rules.js?v=1"></script>
+    <script src="core/records.js?v=1"></script>
+    <script src="multiplayer.js?v=1"></script>
+    <script type="text/babel" src="components/use-breakpoint.jsx?v=1"></script>
+    <script type="text/babel" src="components/screens-main.jsx?v=1"></script>
+    <script type="text/babel" src="components/screens-lobby.jsx?v=1"></script>
+    <script type="text/babel" src="components/screens-game.jsx?v=1"></script>
+    <script type="text/babel" src="components/screens-result.jsx?v=1"></script>
+    <script type="text/babel" src="app.jsx?v=1"></script>
+</body>
+</html>

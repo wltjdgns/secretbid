@@ -1,0 +1,118 @@
+/* ==========================================================================
+   비밀 입찰 — Design Tokens
+   깊은 초록 탁자 + 봉인 밀랍 빨강 + 상아색 카드
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Palette ------------------------------------------------------------- */
+  --paper:         #14241F;   /* 카드, 패널, 입력칸 */
+  --paper-warm:    #0D1915;   /* 화면 배경 */
+  --paper-dark:    #1F3530;   /* 배지, 막대 바탕 */
+  --hairline:      #355049;   /* 테두리 */
+
+  --accent:        #F2806F;   /* 주 버튼, 봉인 (위에 --paper 글자) */
+  --accent-deep:   #D9604F;
+  --accent-bright: #FFB3A6;
+
+  --mark:          #8FD4C0;   /* 내 채팅, 준비 배지, 가져간 칸 (위에 --paper 글자) */
+  --mark-light:    #4E8F7D;
+
+  --danger:        #FF8A8A;   /* 오류, 벌점 */
+  --coin:          #F2C14E;
+
+  --ink:           #EEF3EC;
+  --ink-soft:      #C9D6CF;
+  --ink-mute:      #93A8A0;
+
+  /* Table --------------------------------------------------------------- */
+  --card:          #F4ECD8;   /* 상품 카드 */
+  --card-ink:      #1D2A26;
+  --card-edge:     #C9B88E;
+  --card-bad:      #FFD9D3;   /* 벌점 카드 */
+  --card-bad-ink:  #8E1F1A;
+  --seal:          #C9483B;   /* 봉인된 입찰 */
+  --seal-ink:      #FFF4EE;
+  --scrim:         #050B09;
+
+  /* Type ---------------------------------------------------------------- */
+  --font-display: "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-body:    "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-num:     "IBM Plex Sans KR", "Pretendard", sans-serif;
+  --font-mono:    "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Radius -------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-full: 999px;
+
+  /* 게임 허브 목록(hub.js) — 이 게임 색을 가리키는 --hub-* 변수, 새 색은 두지 않는다 */
+  --hub-backdrop:    color-mix(in srgb, var(--scrim) 70%, transparent);
+  --hub-surface:     var(--paper);
+  --hub-surface-alt: var(--paper-dark);
+  --hub-text:        var(--ink);
+  --hub-text-mute:   var(--ink-mute);
+  --hub-line:        var(--hairline);
+  --hub-accent:      var(--accent);
+  --hub-accent-text: var(--paper);
+  --hub-button-bg:   var(--paper-warm);
+  --hub-button-text: var(--ink);
+  --hub-radius:      var(--r-md);
+  --hub-font:        var(--font-body);
+}
+
+/* 밝은 화면 — 상아 종이 + 짙은 초록 글자 + 진한 밀랍 빨강 (변수는 위와 같다) */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --paper:         #FFFDF7;
+  --paper-warm:    #F1EDE2;
+  --paper-dark:    #E2DCCB;
+  --hairline:      #C4BCA6;
+
+  --accent:        #A6352A;   /* 위에 --paper 글자 */
+  --accent-deep:   #85281F;
+  --accent-bright: #D4685B;
+
+  --mark:          #1F6B57;   /* 위에 --paper 글자 */
+  --mark-light:    #5C9C88;
+
+  --danger:        #B3261E;
+  --coin:          #A87A0C;
+
+  --ink:           #16261F;
+  --ink-soft:      #34483F;
+  --ink-mute:      #5B6D64;
+
+  --card:          #FFFFFF;
+  --card-ink:      #16261F;
+  --card-edge:     #B8A77C;
+  --card-bad:      #FBE3DF;
+  --card-bad-ink:  #8E1F1A;
+  --seal:          #A6352A;
+  --seal-ink:      #FFFFFF;
+  --scrim:         #E7E2D6;
+
+  --hub-backdrop:  color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+input::placeholder { color: var(--ink-mute); opacity: 1; }
+
+/* 공개할 때 입찰 패가 뒤집히는 움직임 */
+@keyframes sb-flip {
+  0%   { transform: rotateY(90deg); opacity: 0.2; }
+  100% { transform: rotateY(0deg); opacity: 1; }
+}
+@keyframes sb-pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  70%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-anim] { animation: none !important; }
+}
+input[type="range"][data-bid-range] { accent-color: var(--accent); }
+
+html, body { background: var(--paper-warm); }
