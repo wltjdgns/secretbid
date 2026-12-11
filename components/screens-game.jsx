@@ -1,4 +1,4 @@
-const GS_GRACE_MS = 2000;
+const GS_GRACE_MS = 2000, GS_RESEND_MS = 1500;
 const GS_WHY = { none: '안 냄', hidden: '안 펼침', bad: '안 맞음', wait: '확인 중' };
 
 function useNow(offset = 0, ms = 250) {
@@ -59,11 +59,14 @@ function useBidDriver({ room, me, act, now, solo, rep }) {
 
   React.useEffect(() => {
     if (!g || room.status !== 'playing' || g.phase !== 'reveal') return;
+    // sent as soon as the phase opens; sent again when a write failed, or when it is still not in the room a moment
+    // later (a write stuck while offline, a reconnect). A second copy is refused by the rules, so resending is safe.
     const s = sealedRef.current[key];
-    if (!s || s.sent || RoomRules.roundMap(g, 'reveals', g.round)[me]) return;
-    s.sent = true;
+    if (!s || RoomRules.roundMap(g, 'reveals', g.round)[me]) return;
+    if (s.sentAt && Date.now() - s.sentAt < GS_RESEND_MS) return;
+    s.sentAt = Date.now();
     act({ type: 'reveal', uid: me, round: g.round, bid: s.bid, salt: s.salt })
-      .then(r => { if (!r.ok && !r.error) s.sent = false; }, () => { s.sent = false; });
+      .then(r => { if (!r.ok && !r.error) s.sentAt = 0; }, () => { s.sentAt = 0; });
   }, [room, now]);
 
   React.useEffect(() => {
@@ -129,15 +132,18 @@ function PrizeCard({ value, pot = 0, size = 'big', label }) {
 }
 
 // one revealed bid: green when it took the card, crossed when it was matched, red when it took the penalty
+// a seat that sealed but did not show a valid bid ('hidden'/'bad') lost every chip: struck-out red outline
 function BidTile({ bid, why, state, delay = 0, small = false }) {
   const style = {
     win: { background: 'var(--mark)', color: 'var(--paper)', border: 'var(--mark)' },
     cancel: { background: 'var(--paper-dark)', color: 'var(--ink-mute)', border: 'var(--hairline)' },
     penalty: { background: 'var(--danger)', color: 'var(--paper)', border: 'var(--danger)' },
     plain: { background: 'var(--paper)', color: 'var(--ink)', border: 'var(--hairline)' },
+    forfeit: { background: 'var(--paper)', color: 'var(--danger)', border: 'var(--danger)' },
   }[state];
+  const lost = why === 'hidden' || why === 'bad';
   return (
-    <span data-anim data-bid-tile={state} style={{
+    <span data-anim data-bid-tile={state} title={lost ? `${GS_WHY[why]} · 칩 전부 잃음` : undefined} style={{
       display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: small ? 36 : 48, height: small ? 30 : 40,
       borderRadius: 8, border: `1.5px solid ${style.border}`, background: style.background, color: style.color, boxSizing: 'border-box', flexShrink: 0,
       animation: `sb-flip 380ms ease-out ${delay}ms both`, fontFamily: 'var(--font-num)', fontWeight: 800, fontSize: small ? 15 : 19, lineHeight: 1,
@@ -149,21 +155,25 @@ function BidTile({ bid, why, state, delay = 0, small = false }) {
   );
 }
 
-const tileState = (rd, uid) => (rd.card < 0 ? (rd.takers.includes(uid) ? 'penalty' : 'plain') : rd.winner === uid ? 'win' : rd.cancelled.includes(uid) ? 'cancel' : 'plain');
+const tileState = (rd, uid) => (rd.card < 0 ? (rd.takers.includes(uid) ? 'penalty' : 'plain') : rd.winner === uid ? 'win' : (rd.forfeit || []).includes(uid) ? 'forfeit' : rd.cancelled.includes(uid) ? 'cancel' : 'plain');
 
 // who took what in a settled round, in one line
 function roundSentence(rd, names, me, last) {
   const who = uid => (uid === me ? '내가' : `${names[uid]} 님이`);
-  if (rd.card < 0) return rd.takers.length === Object.keys(rd.bids).length ? `모두 같아서 다 같이 ${rd.gain}점` : `${rd.takers.map(u => (u === me ? '나' : names[u])).join(', ')} ${rd.gain}점`;
-  if (rd.winner) return `${who(rd.winner)} ${rd.gain}점을 가져가요`;
-  return last ? '모두 겹쳐서 아무도 못 가져갔어요' : `모두 겹쳤어요. ${rd.card + rd.pot}점이 다음 판으로 넘어가요`;
+  const forfeit = rd.forfeit || [];
+  const lost = forfeit.length ? ` · ${forfeit.map(u => (u === me ? '나' : names[u])).join(', ')} 안 펼쳐서 칩 전부 잃음` : '';
+  if (rd.card < 0) return (rd.takers.length === Object.keys(rd.bids).length ? `모두 같아서 다 같이 ${rd.gain}점` : `${rd.takers.map(u => (u === me ? '나' : names[u])).join(', ')} ${rd.gain}점`) + lost;
+  if (rd.winner) return `${who(rd.winner)} ${rd.gain}점을 가져가요` + lost;
+  return (last ? '모두 겹쳐서 아무도 못 가져갔어요' : `모두 겹쳤어요. ${rd.card + rd.pot}점이 다음 판으로 넘어가요`) + lost;
 }
 
 function HistoryTable({ rep, me, compact = false }) {
   const seats = rep.seats;
   if (!rep.rounds.length) return <p style={{ fontSize: 14, color: 'var(--ink-mute)', textAlign: 'center', margin: '16px 0' }}>아직 펼친 판이 없어요.</p>;
   const th = { padding: '6px 2px', fontSize: 12, fontWeight: 600, color: 'var(--ink-mute)', textAlign: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+  const anyLost = rep.rounds.some(rd => (rd.forfeit || []).length);
   return (
+    <>
     <table data-history style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
       <thead>
         <tr style={{ borderBottom: '1px solid var(--hairline)' }}>
@@ -186,6 +196,8 @@ function HistoryTable({ rep, me, compact = false }) {
         ))}
       </tbody>
     </table>
+    {anyLost && <p data-forfeit-note style={{ fontSize: 12, color: 'var(--danger)', textAlign: 'center', margin: '8px 0 0', wordBreak: 'keep-all' }}>안 펼침·안 맞음: 칩 전부 잃고 카드는 못 가져가요(벌점 카드는 가져가요)</p>}
+    </>
   );
 }
 

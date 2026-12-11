@@ -5,7 +5,7 @@
   const ROUNDS = CARDS.length;
   const START_CHIPS = 30;
   const MIN_PLAYERS = 2, MAX_PLAYERS = 6;
-  const BID_MS = 25000, REVEAL_MS = 6000, SHOW_MS = 5500;
+  const BID_MS = 25000, REVEAL_MS = 10000, SHOW_MS = 5500;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -33,13 +33,14 @@
 
   // bids: { uid: n }. Positive card: the highest bid nobody else matched takes card + pot; if every bid is matched the
   // card joins the pot. Negative card: the lowest bid takes it, everyone tied at the lowest takes it. Everyone pays.
-  function resolveRound(card, pot, bids) {
+  // forfeit: seats that sealed a bid but did not show a valid one; they are not in bids, never win, and always take a penalty card.
+  function resolveRound(card, pot, bids, forfeit = []) {
     const uids = Object.keys(bids);
     const count = {};
     for (const u of uids) count[bids[u]] = (count[bids[u]] || 0) + 1;
     if (card < 0) {
       const low = Math.min(...uids.map(u => bids[u]));
-      return { takers: uids.filter(u => bids[u] === low), winner: null, gain: card, pot, cancelled: [] };
+      return { takers: [...uids.filter(u => bids[u] === low), ...forfeit], winner: null, gain: card, pot, cancelled: [] };
     }
     const cancelled = uids.filter(u => count[bids[u]] > 1);
     const single = uids.filter(u => count[bids[u]] === 1);
@@ -88,8 +89,9 @@
   const settledRounds = (game, status) => (!game ? 0 : status === 'finished' ? Math.min(ROUNDS, (game.round || 0) + (game.phase === 'done' ? 1 : 0)) : game.round || 0);
 
   // replays the settled rounds. verified: verifyAll's map; a reveal not in it yet makes the result pending.
-  // A seat's bid is 0 when it never committed ('none'), committed but never showed it ('hidden'),
-  // or showed something that does not match or is out of range ('bad').
+  // A seat that never committed ('none') bids 0. A seat that committed but never showed it ('hidden'), or showed
+  // something that does not match or is out of range ('bad'), forfeits: it pays every chip it has, cannot take the
+  // card, and takes a penalty card on top of the lowest honest bid. So holding back a reveal is never better than any bid.
   function replay(game, verified, status) {
     const seats = (game && game.seats) || [];
     const chips = {}, score = {};
@@ -100,7 +102,7 @@
     for (let r = 0; r < n; r++) {
       const card = game.deck[r];
       const commits = (game.commits || {})[roundKey(r)] || {}, reveals = (game.reveals || {})[roundKey(r)] || {};
-      const bids = {}, why = {};
+      const bids = {}, why = {}, forfeit = [];
       for (const s of seats) {
         const hash = commits[s.uid], rv = reveals[s.uid];
         let bid = 0, w = 'ok';
@@ -112,15 +114,17 @@
           if (ok === true && Number.isInteger(rv.bid) && rv.bid >= 0 && rv.bid <= chips[s.uid]) bid = rv.bid;
           else w = ok === undefined ? 'wait' : 'bad';
         }
+        if (w === 'hidden' || w === 'bad') { forfeit.push(s.uid); bid = chips[s.uid]; }
         bids[s.uid] = bid;
         why[s.uid] = w;
       }
       const potBefore = pot;
-      const res = resolveRound(card, pot, bids);
+      const honest = Object.fromEntries(Object.entries(bids).filter(([u]) => !forfeit.includes(u)));
+      const res = resolveRound(card, pot, honest, forfeit);
       pot = res.pot;
       for (const s of seats) chips[s.uid] -= bids[s.uid];
       for (const u of res.takers) score[u] += res.gain;
-      rounds.push({ round: r, card, pot: potBefore, bids, why, ...res });
+      rounds.push({ ...res, round: r, card, pot: potBefore, bids, why, forfeit });
     }
     return { seats, chips, score, pot, rounds, pending };
   }
